@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130f1f">
+<meta name="referrer" content="no-referrer">
+<title>Katanaveil · Gizlilik ve Koşullar</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#0d0b17;scroll-padding-block-start:76px}
+body{margin:auto;max-width:710px;color:#fff1df;background:#161120;font:16px/1.55 system-ui,sans-serif;overscroll-behavior:contain;min-height:100vh;overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 5% 10px;position:sticky;top:0;z-index:1;background:#171022fa;border-bottom:1px solid #614049}
+header b{margin-right:auto;color:#ffce90;letter-spacing:2px;font-size:12px}
+button,summary{cursor:pointer;font:inherit;font-weight:650;color:#ffddb4}
+button{background:#332235;border:1px solid #92635b;border-radius:9px;min-height:44px;min-width:44px;padding:6px 12px}
+button:hover,summary:hover{color:white}
+:focus-visible{outline:3px solid #fbb669;outline-offset:2px}
+#close{font-size:24px;line-height:1}
+#reportAd{display:block;margin:0 0 16px;padding:11px 14px;border:1px solid #92635b;border-radius:9px;font-weight:650;text-align:center}
+#support{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650}
+[hidden]{display:none!important}
+#adPrefs{width:100%;background:#432332;border-color:#cc905e;margin:0 0 10px}
+#adPrefs:active{background:#56303a}
+main{padding:6% 5% max(10%,env(safe-area-inset-bottom));background:radial-gradient(ellipse 85% 280px at 95% 0,#64253d7a,transparent)}
+h1{font:bold clamp(26px,6vw,34px)/1.15 Georgia,serif;margin:8px 0 12px}
+h2{font-size:18px;line-height:1.35;margin:0 0 8px}
+h3{font-size:16px;color:#ffd19d;margin:16px 0 4px}
+p,ul{color:#efdee2;margin:0 0 15px}ul{padding-left:1.25em}li{margin-bottom:6px}
+small{color:#e3c0bd;font-weight:600;letter-spacing:.03em}
+address{font-style:normal;color:#ffe4bf;margin:15px 0 25px}
+a{color:#ffd19d;text-underline-offset:3px;text-decoration-thickness:1px}
+code{color:#fff0d6;font-size:.9em}
+details{border-top:1px solid #614049}
+summary{padding:15px 0;line-height:1.35;list-style:none;display:flex;gap:8px;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'＋';color:#f9b66f}
+details[open] summary::after{content:'−'}
+details[open] summary{color:#fff2d9}
+details>div{padding:0 0 10px}
+#saves{border-top:1px solid #614049;margin-top:4px;padding-top:24px}
+#erase{color:#ffcbc6;border-color:#bf666b}
+#warning{padding:16px;background:#372035;border-radius:12px}
+#confirm{background:#922a38;color:white;border-color:#d9787c}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+#status{margin-top:12px;color:#ffddaa}
+@media(max-width:350px){body{font-size:15px}header b{font-size:11px;letter-spacing:1px}}
+@media print{html,body,main{background:white;color:black}header,#saves,summary::after{display:none}h1,h2,h3,summary,p,li,small,code,address,a,details[open] summary{color:black}summary,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><b>KATANAVEIL</b><button type="button" id="lang">EN</button><button type="button" id="close" aria-label="Kapat">×</button></header>
+<main id="page"><noscript><h1>Katanaveil</h1><p>Gizlilik metnini görmek için JavaScript’i aç. / Enable JavaScript to view the full privacy notice.</p><address>Gökhan Yıkılmaz<br><a href="mailto:gokhanyikilmaz2005@gmail.com">gokhanyikilmaz2005@gmail.com</a></address></noscript></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const embedded=parent!==window
+const ios=new URLSearchParams(location.search).get('ios')==='1'||location.protocol==='katanaveil:'
+const publicIos=ios&&!embedded
+const controller='Gökhan Yıkılmaz'
+const mail='gokhanyikilmaz2005@gmail.com'
+const keys=['vfGear2','vfBest','vfMute','stratum.lang','stratum.previewReward']
+if(ios)keys.push('kvAdsConsentV2','kvTestAdsConsentV1')
+function initialLanguage(){
+ const requested=new URLSearchParams(location.search).get('lang')
+ if(['en','tr'].includes(requested))return requested
+ if(!publicIos)try{
+  const saved=localStorage.getItem('stratum.lang')
+  if(['en','tr'].includes(saved))return saved
+ }catch{}
+ let zone=''
+ try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}
+ if(['Europe/Istanbul','Asia/Istanbul','Turkey'].includes(zone))return 'tr'
+ if(zone.includes('/')&&!zone.startsWith('Etc/'))return 'en'
+ let tag=''
+ try{tag=navigator.language||navigator.languages?.[0]||''}catch{}
+ const region=tag.replaceAll('_','-').match(/^[a-z]{2,3}(?:-[a-z]{4})?-([a-z]{2}|[0-9]{3})(?:-|$)/i)?.[1]
+ return (region?region.toUpperCase()==='TR':/^tr(?:-|$)/i.test(tag))?'tr':'en'
+}
+let en=initialLanguage()==='en'
+const t=(tr,eng)=>en?eng:tr
+const contact='<a href="mailto:'+mail+'">'+mail+'</a>'
+const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+url+'">'+label+' ↗</a>'
+const p=(tr,eng)=>'<p>'+t(tr,eng)+'</p>'
+const item=(tr,eng)=>'<li>'+t(tr,eng)+'</li>'
+const h=(tr,eng)=>'<h3>'+t(tr,eng)+'</h3>'
+function section(id,title,body){
+ return '<details id="'+id+'"><summary>'+title+'</summary><div>'+body+'</div></details>'
+}
+function render(){
+ document.documentElement.lang=t('tr','en')
+ const name=t('Gizlilik ve Koşullar','Privacy & Terms')
+ document.title='Katanaveil · '+name
+ $('lang').textContent=t('EN','TR')
+ $('lang').setAttribute('aria-label',t('Switch to English','Türkçeye geç'))
+ $('lang').lang=t('en','tr')
+ $('close').hidden=publicIos
+ $('close').setAttribute('aria-label',embedded?t('Kapat','Close'):t('Oyuna dön','Return to game'))
+ const report='mailto:'+mail+'?subject='+encodeURIComponent(t('Katanaveil • Uygunsuz reklam bildirimi','Katanaveil • Inappropriate ad report'))
+ const support='support.html?ios=1&amp;lang='+t('tr','en')
+ $('page').innerHTML=
+ '<small>'+(ios?'iPhone · 1.0.0':t('Web ve iPhone','Web and iPhone'))+' · '+t('27 Aralık 2026','27 December 2026')+'</small><h1>'+name+'</h1>'+
+ (ios?p('Hesap açmadan ve reklam izlemeden oynayabilirsin. İlerlemen iPhone’unda saklanır. Ödüllü reklamlar başlangıçta kapalıdır. Bu metni okumak veya oyuna başlamak reklam izni vermez.',
+        'You can play without an account or ads. Your progress stays on your iPhone. Rewarded ads are off by default. Reading this notice or starting the game does not enable ads.'):
+      p('Hesap açmadan oynayabilirsin. Oyun kaydın tarayıcında tutulur. Siteyi sunan hizmet bağlantı bilgilerini işler. Ödüllü reklamlar yalnızca iPhone uygulamasında bulunur.',
+        'You can play without an account. Your save stays in your browser. The site host processes connection data. Rewarded ads are available only in the iPhone app.'))+
+ '<address><strong>'+t('Veri sorumlusu ve iletişim','Data controller and contact')+'</strong><br>'+controller+'<br>'+contact+
+ (publicIos?'<br><a id="support" href="'+support+'">'+t('Oyun desteği','Game support')+'</a>':'')+'</address>'+
+ (ios&&embedded?'<button id="adPrefs" type="button">'+t('Reklam tercihleri','Ad choices')+'</button>':'')+
+ (ios?'<a id="reportAd" href="'+report+'">'+t('Uygunsuz reklamı bildir','Report an inappropriate ad')+'</a>':'')+
+
+ section('ads',t('iPhone · Ödüllü reklamlar ve gizlilik','iPhone · Rewarded ads and privacy'),
+ p('Ödüllü reklamları yalnızca 18 yaşını doldurduğunu beyan edip ayrıca izin verirsen açabilirsin. Doğum tarihini sormayız. 18 yaşından küçüksen reklamları kapalı tut. Cihazı çocuklarla paylaşıyorsan oyunu vermeden önce reklam iznini geri çek.',
+   'You can enable rewarded ads only if you confirm you are at least 18 and separately consent to ads. We do not ask for your date of birth. Keep ads off if you are under 18. If you share a device with children, withdraw your ad consent before they play.')+
+ p('Reklamı reddedebilir veya izlemeyi bırakabilirsin. Hikâye bölümlerine, Challenge’a ve daha önce kazandığın ödüllere erişimin değişmez. Reklam izlemeden de ilerleyebilirsin.',
+   'You may decline or stop watching an ad. You keep access to the campaign, Challenge and rewards already earned. You can progress without watching ads.')+
+ h('Reklamları açarsan','If you enable ads')+
+ p('Ayrı ekrandaki açık rızanla, seçtiğin ödüllü reklamı göstermek ve gizlilik tercihlerini uygulamak için Google AdMob ve Google User Messaging Platform (UMP) hizmetlerini kullanırız (KVKK m. 5/1). Bir ödüllü reklam istediğinde veya Google gizlilik seçeneklerini açtığında izin durumu kontrol edilebilir. UMP gerektiğinde ek bir form gösterir. Her yeni reklamı izlemek senin seçimin.',
+   'With your explicit consent on a separate screen, we use Google AdMob and Google’s User Messaging Platform (UMP) to show the rewarded ad you choose and apply your privacy choices (KVKK Art. 5(1)). Requesting a rewarded ad or opening Google privacy options can trigger a consent check. UMP presents an additional form when required. You decide whether to watch each ad.')+
+ p('Uygulama kişiselleştirilmemiş reklam ister. Şirketler arasında reklam takibi amacıyla veri kullanmayı hedeflemeyiz. Uygulama, Apple’ın takip iznini veya reklam kimliğini (IDFA) istemez. Reklam kişiselleştirmesi kapalı olsa da aşağıdaki teknik veriler işlenebilir.',
+   'The app requests non-personalised ads. We do not intend to use your data for advertising tracking across companies. The app does not request Apple’s tracking permission or advertising identifier (IDFA). The technical data below may still be processed when personalisation is off.')+
+ p('Bu yazılımlar cihazından otomatik olarak Google’a bağlanır. Google, izin durumunu kontrol etmek, reklamı sunmak, izlemeyi ölçmek, geçersiz trafiği önlemek ve hataları incelemek için aşağıdaki bilgileri işleyebilir.',
+   'These tools connect to Google automatically from your device. Google may process the following information to check your consent status, show the ad, measure viewing, prevent invalid traffic and diagnose errors.')+
+ '<ul>'+
+ item('IP adresi ve bu adresten tahmin edilen yaklaşık konum','IP address and approximate location derived from it')+
+ item('Uygulama ve cihaz bilgileri, uygulamaya veya geliştiriciye özgü tanımlayıcılar ve gizlilik tercihleri','App and device details, app- or developer-specific identifiers and privacy choices')+
+ item('Reklam istekleri, gösterimler, video izleme ve dokunma gibi etkileşimler, performans ve teknik hata bilgileri','Ad requests, impressions, interactions such as video views and taps, performance and technical error data')+
+ '</ul>'+
+ p('Oyun, destek e-postanı veya kayıtlı ilerlemeni reklam isteğine eklemez. Google, ödül koşulunu yerine getirdiğini uygulamaya bildirir. Oyun, ödülü cihazına kaydeder.',
+   'The game does not include your support email address or save in ad requests. Google tells the app when you earn a reward. The game records it on your device.')+
+ h('Fikrini değiştirirsen','Changing your mind')+
+ p('Açılışta veya ana menüde Gizlilik ve Koşullar’ı aç. Reklam tercihleri bölümünden rızanı geri çekerek yeni reklam isteklerini durdurabilirsin. Google’ın sunduğu ek tercihleri de varsa burada değiştirebilirsin. Bu işlem önceki kayıtları kendiliğinden silmez. Silme talepleri için aşağıdaki başvuru bölümüne bak.',
+   'Open Privacy & Terms from the start screen or main menu. Under Ad choices, withdraw your consent to stop new ad requests. You can also change additional Google choices there when available. Withdrawal does not automatically erase earlier records. See the requests section below for deletion requests.')+
+ h('Reklamı bildir','Report an ad')+
+ p('Uygunsuz veya yaşa uygun bulmadığın bir reklamı bildirmek için aşağıdaki bağlantıyla e-posta oluştur. Reklamın yaklaşık saatini, içeriğini ve sorunu anlat. Ekran görüntüsü isteğe bağlıdır. Paylaşmadan önce kişisel bilgileri gizle. E-posta uygulaman açılmazsa yukarıdaki adrese yaz.',
+   'To report an inappropriate or age-inappropriate ad, use the link below to compose an email. Describe the ad, the approximate time and what concerned you. Screenshots are optional. Hide any private details first. If the email app does not open, write to the address at the top.')+
+ '<p><a href="'+report+'">'+t('Reklam bildirimini e-postayla hazırla','Compose an ad report')+'</a></p>'+
+ '<p>'+link('https://developers.google.com/admob/ios/privacy/data-disclosure?hl='+t('tr','en'),t('Google’ın iOS reklam verileri açıklaması','Google’s iOS ad data disclosure'))+'<br>'+
+ link('https://policies.google.com/technologies/retention?hl='+t('tr','en'),t('Google’ın verileri saklama uygulamaları','How Google retains data'))+'</p>')+
+
+ section('apple',t('App Store ve cihaz tanılaması','App Store and device diagnostics'),
+ p('Apple, App Store üzerinden indirme ve güncellemeleri sunarken kendi hizmet koşulları ve gizlilik politikası uyarınca verileri işler. Apple’a verdiğin izinlere bağlı olarak geliştiricinin erişebileceği kullanım istatistikleri ve hata raporları oluşabilir. iPhone’unda Ayarlar, Gizlilik ve Güvenlik, Analizler ve İyileştirmeler bölümünü kontrol edebilirsin.',
+   'Apple handles App Store downloads and updates under its own terms and privacy policy. Depending on your sharing choices with Apple, the developer may receive usage statistics and error reports. Review Analytics & Improvements under Privacy & Security in your iPhone settings.')+
+ p('Geliştirici, Apple’dan aldığı raporları yalnızca hataları incelemek ve oyunun kararlılığını artırmak için gerektiği ölçüde kullanır. Bu amaçla kişisel veri işlenirse temel hak ve özgürlüklerin korunması şartıyla hizmetin güvenilirliğine ilişkin meşru menfaate dayanılır (KVKK m. 5/2-f). Bu raporlar reklam amacıyla kullanılmaz.',
+   'The developer uses reports received from Apple only as needed to investigate issues and improve stability. Any personal data used for this purpose is processed on the basis of the legitimate interest in reliable service, subject to your fundamental rights and freedoms (KVKK Art. 5(2)(f)). These reports are not used for ads.')+
+ '<p>'+link('https://www.apple.com/legal/privacy/',t('Apple gizlilik politikası','Apple privacy policy'))+'</p>')+
+
+ section('kvkk',t('KVKK aydınlatma metni','Turkish data protection notice (KVKK)'),
+ p('Bu bilgilendirme, 6698 sayılı Kişisel Verilerin Korunması Kanunu’nun 10. maddesi kapsamındadır. Oyuna başlamak kişisel verilerin işlenmesine veya yurt dışına aktarılmasına açık rıza verdiğin anlamına gelmez.',
+   'This notice is provided under Article 10 of Türkiye’s Personal Data Protection Law No. 6698 (KVKK). Starting the game does not constitute explicit consent to processing or to international data transfers.')+
+ p('Yukarıdaki iPhone bölümleri, aşağıdaki saklama süreleri, cihaz kayıtları, haklar ve başvuru yolları bu aydınlatma metninin parçasıdır. Web sitesiyle ilgili açıklamalar yalnızca siteyi ziyaret ettiğinde geçerlidir.',
+   'The iPhone sections above and the retention, local storage, rights and request sections below form part of this notice. Website provisions apply only when you visit a site.')+
+ h('Oyunun çalışması','Running the game')+
+ p('Oyun ilerlemeni, ayarlarını ve kazandığın ödülleri otomatik olarak cihazına kaydeder. Seçimlerini uygulamak, oyuna devam edebilmeni sağlamak ve ödüllerin tekrar verilmesini önlemek için gereken bu bilgiler sözleşmenin ifası kapsamında işlenir (m. 5/2-c). iOS sürümünde oyun dosyaları cihazdan yüklenir.',
+   'The game automatically saves progress, settings and rewards on your device. The data needed to apply your choices, resume progress and prevent duplicate rewards is processed to perform the service agreement (Art. 5(2)(c)). The iOS app loads game files locally.')+
+ p('Web oyununu veya bir destek ya da gizlilik sayfasını tarayıcında açtığında tarayıcın IP adresi, tarayıcı bilgisi ve dosya isteklerini siteyi barındıran hizmete otomatik iletir. Bağlantı zamanı kayda girebilir. İstenen oyun veya destek hizmetinin sunulması için gereken teknik bilgiler sözleşmenin kurulması veya ifası kapsamında işlenir (m. 5/2-c).',
+   'When you open the web game or a support or privacy page in a browser, your browser automatically sends your IP address, browser details and file requests to the hosting service. The host may log the access time. Technical data needed to deliver the requested game or support service is processed to enter into or perform the service agreement (Art. 5(2)(c)).')+
+ p('Siteyi kötüye kullanıma karşı korumak için gerekli bağlantı verileri, temel hak ve özgürlüklerini zedelememek kaydıyla hizmet güvenliğine ilişkin meşru menfaate dayanır (m. 5/2-f).',
+   'Processing necessary connection data to prevent abuse is based on the legitimate interest in keeping the service secure, provided your fundamental rights and freedoms are protected (Art. 5(2)(f)).')+
+ h('Destek ve resmî talepler','Support and formal requests')+
+ p('E-postayla gönderdiğin ad, adres, mesaj ve ekler elektronik ortamda kısmen otomatik olarak alınır. Yazılı başvurular dosyalama sistemine elle kaydedilebilir. Oyun desteği için gereken iletişim bilgileriyle sorun açıklaması hizmetin ifası (m. 5/2-c), resmî başvurulardaki kimlik, iletişim ve talep bilgileri yasal yükümlülüklerin yerine getirilmesi (m. 5/2-ç) için işlenir. Uyuşmazlık halinde yalnız gerekli kayıtlar bir hakkın tesisi, kullanılması veya korunması için tutulur (m. 5/2-e).',
+   'Names, addresses, messages and attachments you email are received by partly automated means. Paper requests may be filed manually. Contact details and issue descriptions needed for game support are processed to provide the service (Art. 5(2)(c)). Identity, contact and request details needed for formal applications are processed to meet legal duties (Art. 5(2)(ç)). In a dispute, only necessary records are kept to establish, exercise or defend a right (Art. 5(2)(e)).')+
+ p('Uygunsuz reklam bildiriminde paylaştığın bilgileri reklamı belirlemek ve sorunu incelemek için kullanırız. Bunun için gerekli verilerin işlenmesi, temel hak ve özgürlüklerin korunması şartıyla güvenli bir oyun ortamı sağlamadaki meşru menfaate dayanır (m. 5/2-f).',
+   'We use details from ad reports to identify the ad and investigate the issue. This processing is based on our legitimate interest in a safe game environment, subject to your fundamental rights and freedoms (Art. 5(2)(f)).')+
+ h('Kimlere ve ne amaçla aktarılır?','Who receives information and why?')+
+ p('Reklamı açmayı seçersen Google, yukarıda açıklanan reklam ve tercih verilerini işler. Destek, reklam bildirimi veya başvuru için e-posta gönderdiğinde Google (Gmail), iletini ulaştırmak ve saklamak amacıyla gönderici bilgilerini, mesajını ve eklerini işler. Kanunen zorunlu olduğunda yalnız gerekli bilgiler yetkili idari veya adli mercilere verilir.',
+   'If you opt in, Google processes the ad and consent data described above. If you email us for support, an ad report or a formal request, Google (Gmail) processes sender details, message content and attachments to deliver and store your email. Only legally required information is disclosed to competent public or judicial authorities.')+
+ p('ChatGPT Sites üzerinden sunulan sayfalarda bağlantı bilgileri OpenAI’ye, GitHub Pages üzerinden sunulan sayfalarda ise GitHub’a ulaşır. Bu hizmetler sayfaları sunmak ve güvenliğini sağlamak için bağlantı bilgilerini işleyebilir. Uygulama içindeki bu metin doğrudan cihazdan yüklenir.',
+   'OpenAI receives connection data for pages hosted by ChatGPT Sites. GitHub receives it for pages hosted on GitHub Pages. These services may process connection details to serve and secure the pages. The in-app notice loads directly from your device.')+
+ h('Yurt dışına aktarım','International transfers')+
+ p('Apple ve Google, ayrıca ilgili siteyi açarsan OpenAI veya GitHub, belirtilen hizmetler için Türkiye dışında da veri işleyebilir. KVKK m. 9 kapsamında düzenli yurt dışı aktarımı için işleme şartına ek olarak yeterlilik kararı veya kanundaki uygun güvence koşulları gerekir. Reklamlara izin vermen bu şartların yerini tutmaz.',
+   'Apple and Google, and OpenAI or GitHub if you visit their hosted pages, may process data outside Türkiye for the purposes described above. Regular international transfers under KVKK Article 9 require a legal basis for processing plus an adequacy decision or the conditions for appropriate safeguards under the law. Opting into ads does not replace these requirements.')+
+ p('Bu uygulama için Google’ın reklam ve izin hizmetlerindeki düzenli yurt dışı aktarımlarını kapsayan dayanağın doğrulanması sürüyor. Reklamları kapalı tutabilirsin. Alıcılar, ülkeler ve aktarım dayanakları hakkında bilgi almak için veri sorumlusuna yazabilirsin.',
+   'Verification of the basis for regular international transfers by Google’s ad and consent services for this app is ongoing. You can leave ads off. Contact the data controller for information on recipients, countries and transfer arrangements.')+
+ '<p>'+link('https://www.mevzuat.gov.tr/mevzuatmetin/1.5.6698.pdf',t('6698 sayılı Kanun (PDF)','Law No. 6698 (PDF, Turkish)'))+'</p>')+
+
+ section('privacy',t('Gizlilik ve saklama süreleri','Privacy and retention'),
+ p('Oyunda hesap, gerçek parayla satın alma veya ayrı bir oyuncu analiz aracı yoktur. Oyun kodu ilerlemeni bir sunucuya göndermez, kişiler listene, kamerana, mikrofonuna veya GPS konumuna erişmez. Web sürümüne etkin bir reklam ağı bağlı değildir.',
+   'There is no game account, real-money purchase or separate player analytics tool. The game code does not upload your saves or access contacts, the camera, microphone or GPS location. The web edition has no active ad network.')+
+ p('Geliştiricinin hata incelemesi için aldığı kayıtlar, inceleme ve düzeltmenin doğrulanması için gerekli süreyle tutulur. Apple ve Google’ın kendi kayıtlarının saklama süreleri veri türüne, güvenlik, hata incelemesi ve yasal yükümlülüklere göre değişir. İlgili açıklamalara yukarıdaki iPhone bölümlerinden ulaşabilirsin.',
+   'The developer retains diagnostic records as needed to investigate an issue and verify a fix. Apple and Google retain their own records for periods that depend on the data type, security, troubleshooting and legal obligations. See their notices in the iPhone sections above.')+
+ p('Siteyi ChatGPT Sites sunuyorsa platform, site trafiğini ölçebilir ve yayıncıya toplu ziyaret bilgileri gösterebilir. Bu veriler oyun içi kaydından ayrıdır. Platformun kendi teknik kayıtlarının saklanması, güvenlik ihtiyaçlarına, yasal yükümlülüklere ve ilgili hizmet koşullarına bağlıdır.',
+   'When ChatGPT Sites hosts the game, the platform may measure traffic and show aggregate visit counts to the publisher. These are separate from your game save. Retention of the platform’s own technical records depends on security needs, legal obligations and applicable service terms.')+
+ p('Destek yazışmaları talebin çözümü için gereken süreyle, resmî başvurular ve uyuşmazlık kayıtları ise ilgili yasal saklama ve hak arama süreleriyle sınırlı olarak tutulur. İşleme sebepleri ortadan kalkınca kişisel veriler silinir, yok edilir veya anonim hale getirilir.',
+   'Support correspondence is kept as needed to resolve your issue. Formal requests and dispute records are kept for applicable statutory retention and claim periods. Once all grounds for processing end, personal data is erased, destroyed or anonymised.')+
+ p('Destek için şifre, kimlik belgesi, sağlık bilgisi veya başkalarının kişisel verilerini gönderme. Paylaşılan bir cihazda aynı tarayıcı profilini kullananlar oyun kaydını görebilir.',
+   'Do not send passwords, ID documents, health information or other people’s personal data for game support. On a shared device, anyone using the same browser profile may see your save.')+
+ '<p>'+link('https://openai.com/policies/privacy-policy/',t('OpenAI gizlilik politikası','OpenAI privacy policy'))+'<br>'+
+ link('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',t('GitHub gizlilik bildirimi','GitHub privacy statement'))+'<br>'+
+ link('https://policies.google.com/privacy?hl='+t('tr','en'),t('Google gizlilik politikası','Google privacy policy'))+'</p>')+
+
+ section('storage',t('Çerezler ve cihazdaki kayıtlar','Cookies and local storage'),
+ p('Oyun ilerlemesi için çerez yerine cihazdaki yerel depolama alanı (localStorage) kullanılır. Tarayıcı ve iOS uygulaması ayrı kayıt tutar. iOS’ta Google’ın reklam ve izin yazılımları kendi tercih ve teknik kayıtlarını ayrıca saklayabilir.',
+   'Progress is stored in local storage (localStorage) on your device. The browser and iOS app keep separate saves. Google’s advertising and consent tools on iOS may store their own technical records and privacy choices separately.')+
+ '<ul>'+
+ item('<code>vfGear2</code> bölüm, karakter, altın, silah ve eşya bilgilerini, seçtiğin oyun modunu ve Challenge modundaki en uzun hayatta kalma süreni bu cihazda saklar. Çevrim içi liderlik tablosu yoktur.','<code>vfGear2</code> stores chapters, character progress, gold, weapons, equipment, your selected mode and your longest survival time in Challenge on this device. There is no online leaderboard.')+
+ item('<code>vfBest</code> en iyi hayatta kalma süreni saklar.','<code>vfBest</code> stores your best survival time.')+
+ item('<code>vfMute</code> sesi kapatıp kapatmadığını hatırlar.','<code>vfMute</code> remembers whether sound is muted.')+
+ item('<code>stratum.lang</code> seçtiğin oyun dilini hatırlar.','<code>stratum.lang</code> remembers your chosen game language.')+
+ item('iPhone’da <code>kvAdsConsentV2</code> reklam tercihini, <code>vfGear2</code> ise ödül gününü ve günlük kullanımını saklar.','On iPhone, <code>kvAdsConsentV2</code> stores your ad choice and <code>vfGear2</code> records the reward date and daily usage.')+
+ '</ul>'+
+ p('Dil seçmediysen oyun varsayılan dili cihazdaki saat diliminden, bu bilgi yoksa tarayıcı dil ve bölge ayarlarından belirler. Bu işlem cihazda gerçekleşir ve konum izni istemez.',
+   'If you have not chosen a language, the game checks the device time zone, falling back to browser language and region settings. This takes place on your device without requesting location permission.')+
+ p('Oyun kayıtları ve tercihler otomatik olarak silinmez. Sen, cihazın veya tarayıcın bunları silene kadar kalabilirler. Reklam tercihini değiştirdiğinde yeni ayarın geçerli olur. Depolamayı engellersen ilerlemen ve tercihlerin saklanamayabilir. Oyun içindeki Gizlilik ve Koşullar bölümünün sonundan kayıtlarını silebilirsin.',
+   'Saves and preferences do not expire automatically. They may remain until you, your device or your browser remove them. Changing your ad choice replaces your prior setting. Blocking storage may prevent progress and preferences being saved. You can delete your save at the bottom of Privacy & Terms inside the game.')+
+ p('Barındırma hizmetinin kendi çerezleri ve benzer teknolojileri ayrı olarak yönetilir. Tarayıcının site verileri ayarlarından bunları inceleyebilirsin.',
+   'The host manages its own cookies and similar technologies separately. You can inspect them through your browser’s site data settings.')+
+ '<p>'+link('https://openai.com/policies/cookie-policy/',t('OpenAI çerez politikası','OpenAI cookie policy'))+'</p>')+
+
+ section('rights',t('Kişisel verilerinle ilgili hakların','Your data rights'),
+ p('KVKK m. 11 kapsamında veri sorumlusuna başvurarak aşağıdaki hakları kullanabilirsin.',
+   'You may exercise the following rights by contacting the controller under KVKK Article 11.')+
+ '<ul>'+
+ item('Kişisel verilerinin işlenip işlenmediğini öğrenebilir ve işlenmişse bilgi isteyebilirsin.','Ask whether your personal data has been processed and request details if it has.')+
+ item('İşleme amacını, verilerin bu amaçla kullanılıp kullanılmadığını ve Türkiye’de veya yurt dışında aktarıldığı üçüncü kişileri öğrenebilirsin.','Ask about the purposes of processing, whether data is used accordingly and who receives it in Türkiye or abroad.')+
+ item('Eksik veya yanlış verilerin düzeltilmesini, m. 7’deki şartlar oluştuğunda verilerin silinmesini veya yok edilmesini ve bu işlemlerin verilerin aktarıldığı üçüncü kişilere bildirilmesini isteyebilirsin.','Request correction of incomplete or inaccurate data, erasure or destruction under the conditions of Article 7, and notification of these actions to recipients.')+
+ item('Yalnızca otomatik analiz sonucu aleyhine bir durum oluşmasına itiraz edebilir, hukuka aykırı veri işlemeden kaynaklanan zararının giderilmesini isteyebilirsin.','Object to an adverse outcome based solely on automated analysis and seek compensation for damage from unlawful processing.')+
+ '</ul>'+
+ p('Yaşadığın yerde geçerli hukuk, verilerinin bir kopyasını alma, işlemeyi kısıtlama, itiraz, veri taşınabilirliği, verdiğin rızayı geri çekme veya yerel denetim makamına şikâyet gibi ek haklar tanıyabilir. Bu haklar saklıdır.',
+   'Depending on the law that applies where you live, you may have additional rights to a copy of your data, restriction, objection, portability, withdrawal of consent you have given or a complaint to your local regulator. These rights remain unaffected.'))+
+
+ section('requests',t('Başvuru, yanıt ve şikâyet','Requests, responses and complaints'),
+ '<p>'+controller+'<br>'+contact+'</p>'+
+ p('Yazılı başvuru adresi ve uygun gönderim yöntemi hakkında bilgi almak için bu adrese yazabilirsin. Bu ilk iletiye kimlik numaranı veya belge ekleme.',
+   'Email us for the postal address and instructions on how to submit a request. Do not include an identity number or documents in that initial email.')+
+ h('KVKK başvurusu','Submitting a KVKK request')+
+ p('Resmî başvurunu Türkçe olarak yazılı şekilde veya Tebliğ’de belirtilen usullerle iletebilirsin. Bunlar kayıtlı elektronik posta (KEP), güvenli elektronik imza, mobil imza veya daha önce veri sorumlusuna bildirdiğin ve sisteminde kayıtlı e-posta adresi üzerinden başvuruyu kapsar. Oyunda başvuru formu yoktur.',
+   'Submit formal KVKK requests in Turkish, in writing or by methods in the Communiqué. These include registered electronic mail (KEP), secure electronic signature, mobile signature or an email address you previously provided that is registered with the controller. The game has no application form.')+
+ p('Başvurunda adını, soyadını, tebligat adresini, varsa e-posta, telefon ve faks bilgilerini ve talebini belirt. T.C. vatandaşları için T.C. kimlik numarası, yabancılar için uyruk ve pasaport numarası veya varsa kimlik numarası gerekir. Yazılı başvurunu imzala ve konuyla ilgili bilgi ve belgeleri ekle.',
+   'Include your full name, address for service, available email, phone and fax details, and your request. Turkish citizens must include their national identity number. Other applicants must state nationality and passport number or identity number if available. Sign paper requests and attach relevant information and documents.')+
+ h('Süreler','Time limits')+
+ p('Başvurun en kısa sürede, en geç 30 gün içinde ücretsiz sonuçlandırılır. Ek maliyet doğarsa Tebliğ’deki tarife uygulanabilir. Talebin reddedilir veya yanıtı yetersiz bulursan, yanıtı öğrendiğin tarihten itibaren 30 gün ve her durumda başvurudan itibaren 60 gün içinde Kişisel Verileri Koruma Kuruluna şikâyette bulunabilirsin. 30 gün içinde yanıt verilmezse başvurudan itibaren 60 günlük süre dolmadan Kurula başvurabilirsin.',
+   'Requests are resolved as soon as possible and within 30 days, free of charge unless extra costs justify a prescribed fee. If the request is rejected or the response is inadequate, you may complain to the Turkish Personal Data Protection Board within 30 days of learning of the response and in any event within 60 days of your request. If no response arrives within 30 days, you may complain before the 60-day period from your request expires.')+
+ '<p>'+link('https://www.resmigazete.gov.tr/eskiler/2018/03/20180310-6.htm',t('Başvuru usulü hakkında Tebliğ','Application procedure (Turkish)'))+'<br>'+
+ link('https://www.kvkk.gov.tr/',t('Kişisel Verileri Koruma Kurumu','Turkish Personal Data Protection Authority'))+'</p>')+
+
+ section('terms',t('Kullanım koşulları ve içerik hakları','Terms of use and content rights'),
+ h('Oyun ve ödüller','Play and rewards')+
+ p('Katanaveil’i kişisel eğlence için ücretsiz oynayabilirsin. Altın, silah ve eşyalar yalnızca oyun içindir. Sandıkların içeriği rastgele belirlenebilir. Sanal öğeler gerçek paraya çevrilemez veya satılamaz.',
+   'You may play Katanaveil for free for personal entertainment. Gold, weapons and items are for in-game use only. Chests may contain random rewards. Virtual items cannot be sold or exchanged for money.')+
+ h('iPhone · İsteğe bağlı reklam ödülleri','iPhone · Optional ad rewards')+
+ p('18 yaşını doldurduysan ve izin verdiysen her ek ödül için ayrı bir reklam izlemeyi seçebilirsin. Ödül, Google izleme koşulunu tamamladığını bildirdiğinde bir kez verilir. Koşulu tamamlamadan reklamı atlar veya kapatırsan o ek ödülü alamazsın. Reklam yüklenemezse hakkın korunur. Satın alma gerekmez.',
+   'If you are 18 or older and opt in, you can choose to watch a separate ad for each bonus. The game grants a reward once when Google confirms that you met the viewing requirement. If you skip or close the ad before meeting that requirement, you do not receive that bonus. If the ad cannot load, your allowance is unchanged. No purchase is required.')+
+ '<ul>'+
+ item('Hikâyede tur başına bir kez %50 canla devam edebilirsin.','In the campaign, revive with 50% health once per run.')+
+ item('Hikâyede kazandığın bölümün altınına bir kez %50 ekleyebilirsin.','On winning a chapter, add 50% to that run’s gold once.')+
+ item('Günde en fazla üç kez 5.000 altın alabilirsin.','Collect 5,000 gold up to three times per day.')+
+ item('Hikâyede üç farklı alternatif varsa yetenek seçeneklerini tur başına en fazla iki kez yenileyebilirsin.','In the campaign, reroll skill choices up to twice per run when three alternatives are available.')+
+ item('Günlük sandıktan günde bir kez sende olmayan bir ekipman çıkar. Kalan her eşyanın şansı eşittir. Tümünü aldıysan sandık kapanır.','Once per day, the daily chest grants a random item you do not own. All remaining items are equally likely. Once you own them all, the chest closes.')+
+ item('Challenge bitince o turdaki altınına bir kez %50 ekleyebilirsin. Challenge’da reklamla canlanma veya yetenek yenileme yoktur.','When Challenge ends, add 50% to that run’s gold once. Challenge has no ad-based revivals or skill rerolls.')+
+ '</ul>'+
+ p('Altın ekleri tam sayıya aşağı yuvarlanır. Günlük haklar Türkiye saatiyle gece yarısında (UTC+3) yenilenir.',
+   'Gold bonuses are rounded down to whole units. Daily allowances reset at midnight in Türkiye (UTC+3).')+
+ h('Kayıt ve erişim','Saves and access')+
+ p('Oyunun kendi bulut yedeği veya cihazlar arası eşitleme hizmeti yoktur. Uygulama veya site verilerini silersen ilerlemen kaybolabilir. Devam eden savaşın kaldığın yerden açılması garanti edilmez.',
+   'The game has no built-in cloud backup or cross-device sync. Deleting app or site data may remove progress. A battle in progress may not resume where you left off.')+
+ h('İçerik ve güvenlik','Content and safety')+
+ p('Oyun fantastik şiddet, hızlı hareket ve yanıp sönen ışıklar içerir. Rahatsız olursan oynamayı bırak. Çocukların ve gençlerin oyun içeriğini ve destek için paylaşacakları bilgileri bir ebeveyn veya vasiyle değerlendirmelerini öneririz.',
+   'The game contains fantasy violence, fast motion and flashing lights. Stop playing if you feel uncomfortable. Children and teens should review the content and any information they wish to share for support with a parent or guardian.')+
+ h('Kullanım ve haklar','Use and rights')+
+ p('Hizmeti aksatma veya başkalarının verilerine izinsiz erişme. Kod, çizim, müzik, ses ve diğer içeriklerdeki haklar ilgili hak sahiplerine aittir. Kanunun veya ilgili lisansın izin verdiği haller dışında içerikleri izinsiz çoğaltma, yeniden dağıtma ya da ticari amaçla kullanma.',
+   'Do not disrupt the service or access other people’s data without permission. Rights to code, artwork, music, sounds and other content belong to their respective holders. Except where the law or an applicable licence permits, do not copy, redistribute or commercially use content without authorisation.')+
+ p('İçerik veya hak bildirimleri için ilgili bölüm, dosya ya da eseri ve talebini iletişim adresine iletebilirsin. Bu koşullar kanunlardan doğan haklarını ve uygulanabilecek tüketici güvencelerini sınırlamaz.',
+   'For content or rights concerns, contact us with the relevant section, file or work and a description of your request. These terms do not restrict statutory rights or applicable consumer protections.'))+
+
+ '<section id="saves"><h2>'+t('Oyun kaydını yönet','Manage game data')+'</h2>'+
+ (publicIos?p('iPhone’da Katanaveil’i aç. Açılış ekranında veya ana menüde Gizlilik ve Koşullar bölümüne gir. En altta Bu cihazdaki kaydı sil seçeneğine dokun ve silmeyi onayla. İlerlemen, ödül sayaçların ve reklam tercihin silinir. Bu işlem geri alınamaz. Bu web sayfası telefonundaki oyun kaydına erişemez.',
+              'Open Katanaveil on your iPhone. From the start screen or main menu, open Privacy & Terms. At the bottom, tap Delete local save and confirm. This permanently deletes progress, reward counters and your ad choice. This website cannot access your in-app save.')+'</section>':
+ (ios?p('Yalnızca bu uygulamanın yerel oyun kaydı, ödül sayaçları ve reklam tercihin silinir. Google’ın kendi izin kayıtları, Apple kayıtları, e-postalar ve diğer cihazlar etkilenmez.',
+        'Only this app’s local save, reward counters and ad choice are removed. Google’s own consent records, Apple records, emails and other devices are unaffected.'): 
+      p('Yalnızca bu site ve bu tarayıcı profilindeki Katanaveil kayıtları silinir. E-postalar, sunucu kayıtları, çerezler, iOS uygulaması ve diğer cihazlar etkilenmez.',
+        'Deletion applies only to Katanaveil saves for this site and browser profile. Emails, server logs, cookies, the iOS app and other devices are unaffected.'))+
+ '<button id="erase">'+t('Bu cihazdaki kaydı sil','Delete local save')+'</button>'+
+ '<div id="warning" hidden><strong>'+t('İlerleme kalıcı olarak silinsin mi?','Permanently delete progress?')+'</strong>'+
+ (ios?'':p('Önce diğer oyun sekmelerini kapat.','Close other game tabs first.'))+
+ p('Altın, silah, eşya, bölüm, rekor, tercihler ve ödül sayaçları silinir. Bu işlem geri alınamaz.',
+   'Gold, weapons, items, chapters, high scores, preferences and reward counters will be removed. You cannot undo this.')+
+ '<div class="actions"><button id="cancel">'+t('Vazgeç','Cancel')+'</button>'+
+ '<button id="confirm">'+t('Kalıcı olarak sil','Delete permanently')+'</button></div></div><p role="status" id="status"></p></section>')
+ if(publicIos)return
+ if(ios&&embedded){
+  $('adPrefs').onclick=()=>notifyParent('legal-ads')
+  for(const a of document.querySelectorAll('a[href^="mailto:"][href*="?subject="]')){
+   a.onclick=e=>{e.preventDefault();notifyParent('legal-report')}
+  }
+ }
+ $('erase').onclick=()=>{
+  $('status').textContent=''
+  $('erase').hidden=true
+  $('warning').hidden=false
+  $('cancel').focus()
+  $('warning').scrollIntoView({block:'nearest'})
+ }
+ $('cancel').onclick=()=>{
+  $('warning').hidden=true
+  $('erase').hidden=false
+  $('erase').focus()
+ }
+ $('confirm').onclick=()=>{
+  try{
+   for(const key of keys)localStorage.removeItem(key)
+   if(keys.some(key=>localStorage.getItem(key)!==null))throw Error()
+  }catch{
+   $('cancel').click()
+   $('status').textContent=t('Silme tamamlanamadı. Cihazının depolama ayarlarını kontrol et.','Deletion incomplete. Check your storage settings.')
+   return
+  }
+  $('warning').hidden=true
+  $('status').textContent=t('Yerel oyun kaydı silindi.','Local save deleted.')
+  if(embedded)notifyParent('legal-reset')
+ }
+}
+function notifyParent(event){
+ // Opaque file origins cannot be specified as a postMessage target.
+ parent.postMessage(event,location.origin==='null'||location.protocol==='katanaveil:'?'*':location.origin)
+}
+$('lang').onclick=()=>{
+ const expanded=Array.from(document.querySelectorAll('details[open]'),el=>el.id)
+ const active=expanded.find(id=>$(id).getBoundingClientRect().bottom>80)
+ renderWithLanguage(!en)
+ for(const id of expanded)$(id).open=true
+ if(active)$(active).scrollIntoView({block:'start'})
+ else scrollTo(0,0)
+}
+$('close').onclick=()=>embedded?notifyParent('legal-close'):location.assign('./index.html')
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return
+ if($('warning')&&!$('warning').hidden){event.preventDefault();$('cancel').click()}
+ else if(embedded){event.preventDefault();$('close').click()}
+})
+let printed=[]
+window.addEventListener('beforeprint',()=>{
+ printed=Array.from(document.querySelectorAll('details:not([open])'))
+ printed.forEach(d=>d.open=true)
+})
+window.addEventListener('afterprint',()=>printed.forEach(d=>d.open=false))
+function renderWithLanguage(value){en=value;render()}
+render()
+const anchor=document.getElementById(location.hash.slice(1))
+if(anchor&&anchor.tagName==='DETAILS'){anchor.open=true;anchor.scrollIntoView({block:'start'})}
+</script>
+</body>
+</html>
